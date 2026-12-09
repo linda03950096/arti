@@ -8,6 +8,31 @@
 (function () {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // KR / US 언어 전환: 영어가 기본, 한국어는 data-ko* 속성에 들어 있음
+  // 선택한 언어는 기억해 두고, 주소에 ?lang=ko / ?lang=en 으로도 지정 가능
+  const KO_ATTRS = ["alt", "aria-label", "content"];
+  const koEls = [...document.querySelectorAll("[data-ko], " + KO_ATTRS.map((a) => "[data-ko-" + a + "]").join(", "))];
+  koEls.forEach((el) => {
+    if (el.hasAttribute("data-ko")) el.dataset.en = el.innerHTML;
+    KO_ATTRS.forEach((a) => { if (el.hasAttribute("data-ko-" + a)) el.setAttribute("data-en-" + a, el.getAttribute(a) || ""); });
+  });
+  const langBtns = [...document.querySelectorAll(".lang button")];
+  function setLang(lang) {
+    const k = lang === "ko" ? "ko" : "en";
+    koEls.forEach((el) => {
+      if (el.hasAttribute("data-ko")) el.innerHTML = el.dataset[k];
+      KO_ATTRS.forEach((a) => { if (el.hasAttribute("data-ko-" + a)) el.setAttribute(a, el.getAttribute("data-" + k + "-" + a)); });
+    });
+    document.documentElement.lang = k;
+    langBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === k)));
+    try { localStorage.setItem("arti-lang", k); } catch (e) {}
+    dispatchEvent(new Event("langchange"));
+  }
+  let saved = null;
+  try { saved = localStorage.getItem("arti-lang"); } catch (e) {}
+  setLang(new URLSearchParams(location.search).get("lang") || saved || "en");
+  langBtns.forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
   // 숫자 카운트업: 화면에 충분히 들어오면 1부터 목표 숫자까지 올라감
   const fmt = (n) => n.toLocaleString("en-US");
   function countUp(el) {
@@ -31,6 +56,7 @@
     });
     lock();
     addEventListener("resize", lock);
+    addEventListener("langchange", lock);
     if (document.fonts) document.fonts.ready.then(lock);
     counters.forEach((el) => { el.textContent = "1"; });
     const countIO = new IntersectionObserver((entries) => {

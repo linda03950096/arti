@@ -141,6 +141,14 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .nav a:hover span { transform: translateY(-100%); }
 .nav a.on { background: #fff; color: #000; border-color: #fff; }
 
+/* KR / US 언어 전환 */
+.lang { position: relative; display: flex; flex: none; padding: 3px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); }
+.lang::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: #fff; transition: transform 0.5s var(--ease-out); }
+html[lang="en"] .lang::before { transform: translateX(100%); }
+.lang button { position: relative; width: 40px; height: 24px; padding: 0; border: 0; background: none; color: #fff; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 24px; letter-spacing: 0.04em; cursor: pointer; transition: color 0.3s; }
+.lang button[aria-pressed="true"] { color: #000; }
+.lang button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 999px; }
+
 /* 아래 가운데: 지금 보고 있는 섹션 이름 */
 .chapter {
   position: fixed; left: 50%; bottom: 40px; z-index: 20; transform: translateX(-50%);
@@ -191,6 +199,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   .site-header { height: 52px; padding: 0 16px; }
   .brand img { height: 20px; }
   .brand-sub, .nav { display: none; }
+  .lang { margin-left: auto; }
   .chapter { bottom: 20px; height: 26px; line-height: 26px; font-size: 12px; }
 }
 
